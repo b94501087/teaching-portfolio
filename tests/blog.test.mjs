@@ -229,6 +229,15 @@ test('post pages: 發表於 = original date, 更新於 = latest; no visible WeCh
   }
 });
 
+test('source.date is never later than the original publish date', () => {
+  // firstPub() uses source.date for the 發表於 / Published byline. A later source.date would
+  // replace the original publish date and make an update look like the first publication.
+  for (const p of blog.posts) {
+    if (!p || !p.source || p.source.date == null || p.source.date === '') continue;
+    assert.ok(p.source.date <= p.date, p.slug + ' source.date ' + p.source.date + ' is after date ' + p.date);
+  }
+});
+
 test('HCI posts cross-link UCI MHCID and CMU ETC; ETC states the Jan 1 online deadline', () => {
   const gt = blog.posts.find(p => p.slug === 'georgia-tech-ms-hci-human-computer-interaction-masters-2027');
   const uci = blog.posts.find(p => p.slug === 'uci-mhcid-human-computer-interaction-design-masters-2027');
