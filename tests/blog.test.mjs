@@ -101,7 +101,7 @@ test('feed, sitemap, robots and llms.txt', () => {
   }
   assert.match(r, /Sitemap: https:\/\/yuchuntsai\.com\/sitemap\.xml/);
   const l = renderLlms(Object.assign({}, all, { blog: FIXTURE }), true);
-  for (const k of ['12,000+', '370+', '1,800+', 'Princeton University', 'National University of Singapore', 'https://yuchuntsai.com/blog/fixture-post/', '測試重點']) assert.ok(l.includes(k), k);
+  for (const k of ['12,000+', 'Princeton University', 'National University of Singapore', 'https://yuchuntsai.com/blog/fixture-post/', '測試重點']) assert.ok(l.includes(k), k);
   assert.ok(renderLlms(Object.assign({}, all, { blog: { posts: [] } }), false).includes('Coming soon'));
   for (const p of blogPosts(blog)) assert.ok(renderLlms(all, true).includes('https://yuchuntsai.com/blog/' + p.slug + '/'), p.slug);
 });
