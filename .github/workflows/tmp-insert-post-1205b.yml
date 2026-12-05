@@ -1,0 +1,36 @@
+# TEMPORARY, branch-only, removed before merge.
+# content/blog.json (3.5 MB) is too large to commit through the text-only API tools, so this job
+# inserts build/import/post-1205b.json as the first entry of posts[] and commits the result to this branch.
+name: tmp insert portfolio-teacher post 1205
+on:
+  push:
+    branches: ['blog/portfolio-teacher-1205']
+    paths: ['build/import/post-1205b.json']
+permissions:
+  contents: write
+jobs:
+  insert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node --input-type=commonjs -e '
+          const fs = require("fs");
+          const f = "content/blog.json";
+          const raw = fs.readFileSync(f, "utf8");
+          const b = JSON.parse(raw);
+          if (JSON.stringify(b, null, 2) + "\n" !== raw) throw new Error("blog.json does not round-trip");
+          const p = JSON.parse(fs.readFileSync("build/import/post-1205b.json", "utf8"));
+          if (b.posts.some(x => x.slug === p.slug)) throw new Error("slug already exists");
+          b.posts.unshift(p);
+          fs.writeFileSync(f, JSON.stringify(b, null, 2) + "\n");
+          '
+          git hash-object content/blog.json
+          git config user.name "b94501087"
+          git config user.email "137387569+b94501087@users.noreply.github.com"
+          git add content/blog.json
+          git commit -m "blog: portfolio review enrolment post linking /consulting/ (source: 作品集老師)"
+          git push
