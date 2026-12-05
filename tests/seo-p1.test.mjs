@@ -70,7 +70,7 @@ test('home and consulting expose the hours phrase, a question heading, and organ
   assert.match(home, /<h1>[\s\S]*data-l="en"[^>]*>Where to start with architecture and design portfolio mentoring\?</);
   assert.match(home, /建築與設計作品集指導。2017 年至今，設計教學與設計諮詢時數<span class="hab-nw">合計 12,000\+ 小時<\/span>/);
   assert.match(home, /Architecture and design portfolio mentoring\. Since 2017: <span class="hab-nw">12,000\+ hours<\/span> of design teaching and design consultation/);
-  assert.ok(home.includes('錄取件數，不是人數'));
+  assert.ok(!home.includes('錄取件數，不是人數'), 'no offer count on the home page (2026-12-05)');
   assert.equal((home.match(/class="hab-offer-frame[ "]/g) || []).length, 10);
   assert.ok(home.indexOf('class="hab-offers"') > 0 && home.indexOf('class="hab-offers"') < home.indexOf('class="hab-cases"'), 'offers section comes before the board cases');
   assert.ok(home.includes(HOURS_ZH) && home.includes(HOURS_EN));

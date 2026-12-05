@@ -53,7 +53,7 @@ body.home-ab{--hab-bg:#fff;--hab-bg2:#f0f0f0;--hab-bg3:#f6f6f4;--hab-ink:#111;--
 .home-ab .hab-deck{margin:0 0 28px;font-size:17px;line-height:1.55;color:var(--hab-muted);max-width:36em}
 .home-ab .hab-hero .hab-deck{max-width:48em;text-wrap:pretty}
 .home-ab .hab-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 32px;margin:0 0 32px;max-width:960px}
-.home-ab .hab-num{font-size:36px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.home-ab .hab-num{font-size:36px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
 .home-ab .hab-unit{font-size:.62em;letter-spacing:0;margin-left:.12em}
 .home-ab .hab-lbl{margin-top:8px;font-size:13px;line-height:1.45;color:var(--hab-muted)}
 .home-ab .hab-cta{display:flex;flex-wrap:wrap;gap:12px}
@@ -160,6 +160,7 @@ html.lb-on,html.lb-on body{overflow:hidden}
 .teach-wall .t-text{background:#fff;border-radius:6px;margin:16px 16px 0;padding:22px 24px}
 .teach-wall .t-text h2{font-weight:400;font-size:22px;line-height:1.35;margin:0 0 10px}
 .teach-wall .t-top h2{font-size:26px}
+.teach-wall .t-nw{white-space:nowrap}
 .teach-wall .t-text p{margin:0 0 .8em;font-size:15px;line-height:1.75;color:#333;max-width:760px}
 .teach-wall .t-text ul{margin:0;padding:0 0 0 1.2em;font-size:15px;line-height:1.75;color:#333}
 .teach-wall .t-cat{padding:28px 16px 0}

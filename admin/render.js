@@ -183,7 +183,7 @@ export function letterOf(title) {
 
 /* ---------- landing (site root) ---------- */
 // Homepage A＋B (design 聶永真, 2026-11-17). First screen: the question h1, the r2 statement plus hours as the
-// lead, the three published totals, two buttons and a names-only list of admitted schools. Then six anonymous
+// lead, the single published total (hours only; no student or offer counts since 2026-12-05), two buttons and a names-only list of admitted schools. Then six anonymous
 // board cases, (order since 11/19 14:14: the 「頂尖學校錄取 Offer（節選）」 wall of ten masked, watermarked admission letters and the awards slot come first, the board cases second).
 // Copy is fixed here; zh-Hans is OpenCC(zh-Hant) like the rest of the site. Classes are hab-* under body.home-ab
 // so nothing leaks. One h1 only. The English question was not on the old landing (Chinese-only h1 at c6644a70);
@@ -192,9 +192,7 @@ const habContent = () => ({
   h1: ['建築與設計作品集指導從哪裡開始？', 'Where to start with architecture and design portfolio mentoring?'],
   deck: [['建築與設計作品集指導。2017 年至今，設計教學與設計諮詢時數', '合計 ' + HOURS_ZH, '。'], ['Architecture and design portfolio mentoring. Since 2017: ', HOURS_EN, ' of design teaching and design consultation.']],
   stats: [
-    { num: '12,000+', unit: ['小時', 'hours'], lbl: ['設計教學與設計諮詢', 'Design teaching and design consultation'] },
-    { num: '370+', unit: ['位學生', 'students'], lbl: ['2017 年至今', 'Since 2017'] },
-    { num: '1,800+', unit: ['個錄取', 'offers'], lbl: ['錄取件數，不是人數', 'Number of offers, not people'] }
+    { num: '12,000+', unit: ['小時', 'hours'], lbl: ['設計教學與設計諮詢', 'Design teaching and design consultation'] }
   ],
   cta: [['consulting/', 'btn-primary', '預約諮詢', 'Book a consultation'], ['board/', 'btn-ghost', '看學生案例', 'See student cases']],
   schoolsH: ['學生錄取院校（節選，只列校名）', 'Where students were admitted (selected, school names only)'],
@@ -372,8 +370,8 @@ export function topBar(site, depth, here) {
 
 // Site-wide identity for search / answer engines (JSON-LD on the landing page, /cv/ and blog pages).
 export const SITE_URL = 'https://yuchuntsai.com';
-// The hours phrase is fixed: 「12,000+ 小時」 in Chinese and "12,000+ hours" in English. 370+ and 1,800+ are the published totals.
-export const SITE_DESCRIPTION = 'YU CHUN TSAI — 建築與設計作品集指導。2017 年至今，設計教學與設計諮詢時數合計 12,000+ 小時。Architecture and design portfolio mentor: 12,000+ hours of design teaching and design consultation since 2017, 370+ students, 1,800+ offers.';
+// The hours phrase is fixed: 「12,000+ 小時」 in Chinese and "12,000+ hours" in English. No student or offer counts are published (Kevin, 2026-12-05).
+export const SITE_DESCRIPTION = 'YU CHUN TSAI — 建築與設計作品集指導。2017 年至今，設計教學與設計諮詢時數合計 12,000+ 小時。Architecture and design portfolio mentor: 12,000+ hours of design teaching and design consultation since 2017.';
 export const HOURS_ZH = '12,000+ 小時';
 export const HOURS_EN = '12,000+ hours';
 export const DEFAULT_SHARE_IMAGE = SITE_URL + '/assets/teaching/a-01-poster.webp';
@@ -1059,8 +1057,11 @@ export function studioPin(s) {
 export function renderTeachingDetail(site, t, s, opts) {
   return renderDetail(site, { pins: [] }, studioPin(s), Object.assign({}, opts, { kind: 'teaching' }));
 }
+// Keeps 「12,000+ 小時」 / "12,000+ hours" on one line (no break between the number and its unit).
+const nwHours = h => h.replace(/12,000\+[\s\u00a0]*(?:小時|小时|hours)/g, m => '<span class="t-nw">' + m + '</span>');
 function textBlock(s) {
-  let x = '<h2>' + esc(s.title) + '</h2>\n';
+  // A section may carry heading { "zh-Hant", "en" } (zh-Hans = OpenCC of zh-Hant): then the h2 follows the page language.
+  let x = '<h2>' + (s.heading && typeof s.heading === 'object' ? nwHours(LANGS.map(l => '<span data-l="' + l + '" lang="' + l + '">' + esc(dictText(s.heading, l)) + '</span>').join('')) : nwHours(esc(s.title))) + '</h2>\n';
   if (s.body) x += String(s.body).split(/\n\s*\n/).map(p => '<p>' + inline(p.trim()) + '</p>\n').join('');
   const items = (s.items || []).filter(it => String(it).trim());
   if (items.length) x += '<ul>\n' + items.map(it => '  <li>' + inline(it) + '</li>\n').join('') + '</ul>\n';
@@ -1086,7 +1087,7 @@ function renderTeachingWall(site, t, opts) {
   const n = site.nav, secs = t.sections || [];
   const studios = teachingStudios(t);
   const teachTitle = site.name + ' — ' + n.teaching;
-  const teachDesc = '2017 年至今，設計教學與設計諮詢時數合計 ' + HOURS_ZH + '。370+ 位學生・1,800+ 個錄取。';
+  const teachDesc = '2017 年至今，設計教學與設計諮詢時數合計 ' + HOURS_ZH + '。';
   const teachImg = studios[0] && studios[0].cover ? absUrl(studios[0].cover) : DEFAULT_SHARE_IMAGE;
   let h = '<!doctype html><html lang="zh-Hant" data-lang="zh-Hant"><head>' + headExtra(opts) + '<meta charset="utf-8"><title>' + esc(teachTitle) + '</title>\n' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
