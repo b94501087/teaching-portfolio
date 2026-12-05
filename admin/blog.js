@@ -140,8 +140,13 @@ const FLAT_EN = {
   title: ['title_en'],
   summary: ['summary_en', 'excerpt_en', 'description_en'],
   tldr: ['tldr_en'],
-  body: ['body_en']
+  body: ['body_en'],
+  coverAlt: ['coverAlt_en', 'cover_alt_en']
 };
+function coverAltOf(post, lang) {
+  const a = loc(post.coverAlt, lang) || zhOr(post.coverAlt);
+  return a || loc(post.title, lang) || zhOr(post.title);
+}
 const flatEn = (post, key) => {
   for (const k of FLAT_EN[key] || []) {
     if (typeof post[k] === 'string' && post[k].trim()) return post[k].trim();
@@ -407,7 +412,7 @@ function postCard(p, depth, L) {
   p = mergeLoc(p);
   const cats = postCats(p);
   return '  <li class="post-card" data-cat="' + esc(cats.join(' ')) + '"><a href="' + (depth === 1 ? '' : '../') + esc(p.slug) + '/">' +
-    (p.cover ? '<img src="' + esc(assetUrl(p.cover, depth)) + '" alt="' + esc(zhOr(p.title)) + '" draggable="false" loading="lazy">' : '') +
+    (p.cover ? '<img src="' + esc(assetUrl(p.cover, depth)) + '" alt="' + esc(coverAltOf(p, 'zh-Hant')) + '" draggable="false" loading="lazy">' : '') +
     '<span class="pc-text"><span class="pc-meta"><time datetime="' + esc(p.date) + '">' + esc(p.date) + '</time> · ' + cats.map(c => catLabel(c, L)).join(' / ') + '</span>' +
     '<strong class="pc-title">' + bi(p.title, 'span', L) + '</strong>' +
     (zhOr(p.summary) ? '<span class="pc-sum">' + bi(p.summary, 'span', L) + '</span>' : '') + '</span></a></li>\n';
@@ -467,7 +472,11 @@ export function renderBlogPost(site, blog, post, opts) {
     (post.updated && post.updated !== firstPub(post) ? ' · ' + metaDate('updated', post.updated, L) : '') +
     ' · <span>' + (byline ? bi(byline, 'span', L) : AUTHOR_NAME) + '</span></p>\n' + engageBlock(post, L);
   if (zhOr(post.tldr)) h += '<aside class="tldr"><p class="tldr-h">' + ui('tldr') + '</p>' + bi(post.tldr, 'p', L) + '</aside>\n';
-  if (post.cover) h += '<figure class="post-cover"><img src="' + esc(assetUrl(post.cover, 2)) + '" alt="' + esc(title) + '" draggable="false"></figure>\n';
+  if (post.cover) {
+    const src = esc(assetUrl(post.cover, 2));
+    if (L.length > 1) h += L.map(l => '<figure class="post-cover" data-l="' + l + '" lang="' + l + '"><img src="' + src + '" alt="' + esc(coverAltOf(post, l)) + '" draggable="false"></figure>\n').join('');
+    else h += '<figure class="post-cover"><img src="' + src + '" alt="' + esc(coverAltOf(post, L[0])) + '" draggable="false"></figure>\n';
+  }
   h += '<div class="post-body">' + (L.length > 1 ? L.map(l => '<div data-l="' + l + '" lang="' + l + '">\n' + (textOf(post.body, l) || zhOr(post.body)) + '\n</div>').join('') : '\n' + zhOr(post.body) + '\n') + '</div>\n' + shareRow(post, L);
   if (post.abstract_en) {
     const zhViews = L.filter(l => l !== 'en');
