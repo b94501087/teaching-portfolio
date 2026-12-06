@@ -1,0 +1,12 @@
+diff --git a/content/consulting.json b/content/consulting.json
+--- a/content/consulting.json
++++ b/content/consulting.json
+@@ -68 +68 @@
+-      "a": "不會。未經你書面同意，我們不會公開你的作品，也不會用在範例、宣傳或其他學員的講評；作品只用於你本人的諮詢。你可以隨時以 Email 要求刪除我們保存的檔案。" }
++      "a": "不會。作品的著作權屬於你；未經你同意，我們不會公開展示你的作品，作品只用於你的諮詢。你可以隨時寄 Email 要求刪除我們保存的作品檔案，我們會依個資法規定的期限處理；付款與交易紀錄依法保存。" }
+diff --git a/tests/legal-pages.test.mjs b/tests/legal-pages.test.mjs
+--- a/tests/legal-pages.test.mjs
++++ b/tests/legal-pages.test.mjs
+@@ -160 +160 @@
+-  assert.equal(consulting.faq[8].a, '不會。未經你書面同意，我們不會公開你的作品，也不會用在範例、宣傳或其他學員的講評；作品只用於你本人的諮詢。你可以隨時以 Email 要求刪除我們保存的檔案。');
++  assert.equal(consulting.faq[8].a, '不會。作品的著作權屬於你；未經你同意，我們不會公開展示你的作品，作品只用於你的諮詢。你可以隨時寄 Email 要求刪除我們保存的作品檔案，我們會依個資法規定的期限處理；付款與交易紀錄依法保存。');
