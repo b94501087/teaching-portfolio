@@ -157,7 +157,7 @@ test('consulting FAQ: nine numbered questions after the checkout form, no brand,
   assert.equal((faq.match(/<h3>Q\d+\. /g) || []).length, 9);
   consulting.faq.forEach((x, i) => assert.ok(faq.includes('<h3>Q' + (i + 1) + '. ' + x.q + '</h3>\n    <p>' + x.a + '</p>'), 'Q' + (i + 1) + ' is printed as written'));
   assert.equal(consulting.faq[2].a, '見上方方案與價格。');
-  assert.equal(consulting.faq[8].a, '不會。未經你書面同意，我們不會公開你的作品，也不會用在範例、宣傳或其他學員的講評；作品只用於你本人的諮詢。你可以隨時以 Email 要求刪除我們保存的檔案。');
+  assert.equal(consulting.faq[8].a, '不會。作品的著作權屬於你；未經你同意，我們不會公開展示你的作品，作品只用於你的諮詢。你可以隨時寄 Email 要求刪除我們保存的作品檔案，我們會依個資法規定的期限處理；付款與交易紀錄依法保存。');
   assert.ok(!/评图|評圖|<a\s|https?:/.test(faq), 'no brand name and no links inside the FAQ');
   assert.ok(!renderConsulting(site, { ...consulting, faq: undefined }, {}).includes('id="faq"'), 'no faq, no section');
 });
