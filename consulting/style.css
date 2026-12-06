@@ -46,4 +46,6 @@ h1{font-weight:400;font-size:26px;margin:0 0 8px}
 .checkout .submit{appearance:none;border:1px solid #222;background:transparent;color:#222;border-radius:4px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .checkout .submit:hover{background:#111;color:#fff}
 .checkout .hint{font-size:12px;color:#999;margin-top:10px}
+.faq h3{font-weight:400;font-size:14px;color:#222;margin:16px 0 4px}
+.faq p{font-size:13px;color:#666;line-height:1.65;margin:0}
 .selected{font-size:14px;color:#444;margin:0 0 8px}

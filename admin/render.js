@@ -1175,6 +1175,8 @@ export function renderConsulting(site, c, opts) {
   const line = x => inline(fill(x));
   const plans = (c.plans || []).map(p => ({ id: p.id, title: p.title, meta: fill(p.meta), price: p.price }));
   const pays = (c.payments || []).filter(p => p.enabled !== false);
+  // Optional FAQ (consulting.json `faq: [{q, a}]`), shown after the checkout form; numbered Q1… in order.
+  const faq = (Array.isArray(c.faq) ? c.faq : []).filter(x => x && String(x.q || '').trim() && String(x.a || '').trim());
   const rows = plans.map(p =>
     '<div class="row" data-id="' + esc(p.id) + '">' +
     '<div><h2>' + esc(p.title) + '</h2><p class="meta">' + esc(p.meta) + '</p></div>' +
@@ -1268,7 +1270,11 @@ ${c.delivery.filter(x => String(x).trim()).map(x => `      <li>${line(x)}</li>\n
     </div>
     <p class="hint">${inline(c.checkoutHint)}</p>
   </section>
-</main>
+${faq.length ? `
+  <section class="checkout faq" id="faq">
+    <h2>諮詢 FAQ</h2>
+${faq.map((x, i) => `    <h3>Q${i + 1}. ${line(x.q)}</h3>\n    <p>${line(x.a)}</p>\n`).join('')}  </section>
+` : ''}</main>
 ${Array.isArray(c.contact) && c.contact.length ? `<footer class="wrap"><div class="notice">
     <strong>客服與聯絡</strong><br>
 ${c.contact.filter(x => String(x).trim()).map(x => `    ${line(x)}`).join('<br>\n')}
