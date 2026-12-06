@@ -148,6 +148,17 @@ test('r8 owner answer (11/17 11:56): no-show sentence names the plans; 單設計
   assert.ok(hans.includes('按时数计的方案（10 小时咨询、单设计项目辅导以 25 小时计），每次未到场扣 1 小时；期间制方案（三个月设计咨询、六个月设计咨询）未到场不扣。'));
 });
 
+test('consulting anchors: a #faq / #checkout / #delivery link lands below the sticky bar', () => {
+  // QA 2026-12-07 (PR #138 post-merge, G1): on a 360/390 px phone the sticky .bar is 92.4 px tall and covered
+  // the "諮詢 FAQ" heading and Q1 when the page was opened at /consulting/#faq.
+  const css = read('consulting/style.css');
+  assert.match(css, /\.bar\{position:sticky;top:0;/);
+  const m = css.match(/\.checkout\[id\]\{scroll-margin-top:(\d+)px\}/);
+  assert.ok(m && Number(m[1]) > 92.4, 'anchored sections keep clear of the bar');
+  const c = renderConsulting(site, consulting, {});
+  for (const id of ['delivery', 'checkout', 'faq']) assert.match(c, new RegExp('<section class="checkout[^"]*" id="' + id + '">'));
+});
+
 test('consulting FAQ: nine numbered questions after the checkout form, no brand, no outside links', () => {
   const c = renderConsulting(site, consulting, {});
   assert.equal(consulting.faq.length, 9);
