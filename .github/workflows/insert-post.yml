@@ -1,0 +1,67 @@
+# Insert a queued blog post (build/import/posts/<file>.json) at the top of content/blog.json, validate by building, commit to main, redeploy Pages.
+name: Insert blog post
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'Post file name under build/import/posts/ (e.g. my-post.json)'
+        required: true
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: assets
+  cancel-in-progress: false
+jobs:
+  insert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Insert post
+        env:
+          POST_FILE: ${{ inputs.file }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          name = os.environ['POST_FILE']
+          assert re.fullmatch(r'[A-Za-z0-9._-]+\.json', name), name
+          post = json.load(open('build/import/posts/' + name, encoding='utf-8'))
+          path = 'content/blog.json'
+          text = open(path, encoding='utf-8').read()
+          slugs = [p['slug'] for p in json.loads(text)['posts']]
+          if post['slug'] in slugs:
+              print('slug exists, nothing to do'); raise SystemExit(0)
+          i = text.index('"posts"'); j = text.index('[', i) + 1
+          body = json.dumps(post, ensure_ascii=False, indent=2)
+          body = '\n'.join('    ' + l for l in body.split('\n'))
+          text = text[:j] + '\n' + body + ',' + text[j:]
+          json.loads(text)
+          open(path, 'w', encoding='utf-8').write(text)
+          print('inserted', post['slug'])
+          PY
+      - name: Validate by building
+        run: node build/build.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/blog.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "Add blog post ${{ inputs.file }} [insert-post.yml]"
+          ok=0
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true; sleep 5
+          done
+          if [ "$ok" != 1 ]; then echo "::error::push failed"; exit 1; fi
+          echo "COMMITTED=1" >> "$GITHUB_ENV"
+      - name: Redeploy Pages
+        if: env.COMMITTED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
