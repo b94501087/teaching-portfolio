@@ -147,3 +147,17 @@ test('r8 owner answer (11/17 11:56): no-show sentence names the plans; 單設計
   const hans = injectHans(t, { legal: true });
   assert.ok(hans.includes('按时数计的方案（10 小时咨询、单设计项目辅导以 25 小时计），每次未到场扣 1 小时；期间制方案（三个月设计咨询、六个月设计咨询）未到场不扣。'));
 });
+
+test('consulting FAQ: nine numbered questions after the checkout form, no brand, no outside links', () => {
+  const c = renderConsulting(site, consulting, {});
+  assert.equal(consulting.faq.length, 9);
+  const start = c.indexOf('<section class="checkout faq" id="faq">');
+  assert.ok(start > c.indexOf('<section class="checkout" id="checkout">') && start > c.indexOf('<div class="list" id="pkgs">'));
+  const faq = c.slice(start, c.indexOf('</main>'));
+  assert.equal((faq.match(/<h3>Q\d+\. /g) || []).length, 9);
+  consulting.faq.forEach((x, i) => assert.ok(faq.includes('<h3>Q' + (i + 1) + '. ' + x.q + '</h3>\n    <p>' + x.a + '</p>'), 'Q' + (i + 1) + ' is printed as written'));
+  assert.equal(consulting.faq[2].a, '見上方方案與價格。');
+  assert.equal(consulting.faq[8].a, '不會。作品的著作權屬於你；未經你同意，我們不會公開展示你的作品，作品只用於你的諮詢。你可以隨時寄 Email 要求刪除我們保存的作品檔案，我們會依個資法規定的期限處理；付款與交易紀錄依法保存。');
+  assert.ok(!/评图|評圖|<a\s|https?:/.test(faq), 'no brand name and no links inside the FAQ');
+  assert.ok(!renderConsulting(site, { ...consulting, faq: undefined }, {}).includes('id="faq"'), 'no faq, no section');
+});
