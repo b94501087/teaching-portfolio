@@ -39,6 +39,7 @@ h1{font-weight:400;font-size:26px;margin:0 0 8px}
 .terms{font-size:13px;color:#666;line-height:1.65;padding-left:1.1em;margin:0}
 .terms li{margin:0 0 6px}
 .checkout{margin-top:36px;padding-top:20px;border-top:1px solid #e8e8e8}
+.checkout[id]{scroll-margin-top:110px} /* #delivery, #checkout, #faq: land below the sticky .bar (92.4px tall on phones, where it wraps to two rows) */
 .checkout label{display:block;font-size:13px;color:#666;margin:10px 0 4px}
 .checkout input,.checkout textarea{width:100%;max-width:420px;padding:8px 0;border:0;border-bottom:1px solid #ddd;border-radius:0;font:inherit;font-size:14px;background:transparent}
 .checkout textarea{min-height:72px;resize:vertical}
