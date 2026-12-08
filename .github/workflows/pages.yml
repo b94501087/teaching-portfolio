@@ -15,6 +15,10 @@ jobs:
   # Saves from /admin/ are commits on main too, so they pass through here as well.
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Read-only: pages: write and id-token: write are for the deploy job alone.
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       # Node 22: tests/engage.test.mjs imports node:sqlite. No packages, build output or network needed.
