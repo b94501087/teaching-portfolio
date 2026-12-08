@@ -1192,11 +1192,10 @@ export function renderConsulting(site, c, opts) {
     '@type': 'Service', '@id': SITE_URL + '/consulting/#service', name: '設計諮詢',
     url: SITE_URL + '/consulting/', provider: { '@id': SITE_URL + '/#person' },
     description: pageDesc,
-    // taxIncluded (consulting.json) → priceSpecification.valueAddedTaxIncluded; the tax note goes on every offer.
-    offers: plans.map(p => Object.assign({ '@type': 'Offer', name: p.title,
+    // The {{tax}} note goes on every offer. No priceSpecification (valueAddedTaxIncluded) on the offers: the added 5% is not declared as a tax.
+    offers: plans.map(p => ({ '@type': 'Offer', name: p.title,
       description: tax && !String(p.meta || '').includes(tax) ? (p.meta ? p.meta + '（' + tax + '）' : tax) : p.meta,
-      price: String(p.price.CNY), priceCurrency: 'CNY' },
-      typeof c.taxIncluded === 'boolean' ? { priceSpecification: { '@type': 'PriceSpecification', price: String(p.price.CNY), priceCurrency: 'CNY', valueAddedTaxIncluded: c.taxIncluded } } : {}))
+      price: String(p.price.CNY), priceCurrency: 'CNY' }))
   });
   return finishPage(`<!doctype html>
 <html lang="zh-Hant">

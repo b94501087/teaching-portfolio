@@ -56,7 +56,8 @@ test('r2 owner answers: 5% added on top, no phone, Xindian address, admission no
   assert.equal(consulting.taxLabel, '另加 5%');
   const terms = injectHans(read('terms/index.html'));
   assert.ok(terms.includes('諮詢不保證錄取結果') && terms.includes('咨询不保证录取结果') && terms.includes('consulting does not guarantee admission'));
-  assert.ok(terms.includes('標價另加 5%，合計最低 ¥10,500') && terms.includes('A further 5% is added to the listed prices'));
+  assert.ok(terms.includes('>價格另加 5%，合計最低 ¥10,500。<') && terms.includes('>价格另加 5%，合计最低 ¥10,500。<')
+    && terms.includes('>A further 5% is added to the listed prices; the lowest total is ¥10,500.<'));
   for (const slug of ['privacy', 'terms']) {
     const h = read(slug + '/index.html');
     assert.ok(!/電話|Phone:/.test(h), slug + ' shows no phone line');
@@ -72,7 +73,7 @@ test('owner decision 2026-12-08: the 5% is not named as a tax on /consulting/ or
   assert.equal(c.split('另加 5%，合計最低 ¥10,500').length - 1, 1);
   assert.ok(terms.includes('另加 5%，合計最低 ¥10,500') && terms.includes('另加 5%，合计最低 ¥10,500') && terms.includes('the lowest total is ¥10,500'));
   for (const [name, h] of [['consulting page', c], ['consulting.json', read('content/consulting.json')], ['terms', terms]]) {
-    assert.ok(!/[稅税]|business tax/i.test(h), name + ': no 稅／税 character and no "business tax"');
+    assert.ok(!/[稅税]|business tax|valueAddedTax|taxIncluded/i.test(h), name + ': no 稅／税 character, no "business tax", no value-added-tax declaration');
   }
   assert.deepEqual(consulting.plans.map(p => p.price), [
     { CNY: 10000, USD: 1500, EUR: 1300, TWD: 47500 }, { CNY: 20000, USD: 3000, EUR: 2700, TWD: 95000 },
@@ -80,7 +81,7 @@ test('owner decision 2026-12-08: the 5% is not named as a tax on /consulting/ or
   assert.equal(consulting.payee, '收款人：YU CHUN TSAI 本人（個人名義收款）');
 });
 
-test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD tax on every offer, no placeholders left', async () => {
+test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD note on every offer and no tax declaration, no placeholders left', async () => {
   const { toHans } = await import('../admin/hans.js');
   assert.equal(toHans('個人資料保護法'), '个人数据保护法', 'general table unchanged for other pages');
   assert.equal(toHans('依《個人資料保護法》查詢或閱覽、製給複製本', { legal: true }), '依《个人资料保护法》查询或阅览、制给复制本');
@@ -92,9 +93,9 @@ test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD tax on every
   const ld = JSON.parse(c.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const offers = ld['@graph'].find(x => x['@type'] === 'Service').offers;
   assert.equal(offers.length, 4);
+  assert.deepEqual(offers.map(o => [o.price, o.priceCurrency]), consulting.plans.map(p => [String(p.price.CNY), 'CNY']));
   for (const o of offers) {
-    assert.equal(o.priceSpecification.valueAddedTaxIncluded, false);
-    assert.equal(o.priceSpecification.price, o.price);
+    assert.ok(!('priceSpecification' in o), 'no priceSpecification: the added 5% is not declared as a tax to search engines');
     assert.ok(o.description.includes(consulting.taxLabel));
   }
   for (const slug of ['privacy', 'terms']) {
