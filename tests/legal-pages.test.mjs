@@ -175,7 +175,7 @@ test('consulting FAQ: nine numbered questions after the checkout form, no brand,
 });
 
 test('consulting privacy note (zh-Hans): printed under the form exactly as legal-reviewed, before the FAQ', () => {
-  // Source text: OPC draft v2, sha256 50d97ef3…0025f0a (Legal Go 2026-12-08). VISIBLE is the sha256 of what a reader sees:
+  // Source text: OPC draft v2, lines 8–14, sha256 079edaa4…a597c526 (Legal Go 2026-12-08). VISIBLE is the sha256 of what a reader sees:
   // the title line and the five items, one per line, without the ** markers. Any change to a visible character fails here.
   const VISIBLE = '0112d51b272171d4b265a82dd3a372c9abad4272391af506bc58d6fa4ff6ffdc';
   const c = renderConsulting(site, consulting, {});
@@ -183,6 +183,7 @@ test('consulting privacy note (zh-Hans): printed under the form exactly as legal
   const hint = c.indexOf('<p class="hint">');
   const faq = c.indexOf('<section class="checkout faq" id="faq">');
   assert.ok(hint > c.indexOf('id="submit"') && start > hint && start < faq, 'under the submit button and its hint, inside #checkout, before the FAQ');
+  assert.ok(c.lastIndexOf('</section>', start) < c.lastIndexOf('<section class="checkout" id="checkout">', start), 'no </section> between the #checkout opening tag and the note: the note is inside #checkout');
   const block = c.slice(start, c.indexOf('</div>', start));
   const lines = [...block.matchAll(/<(?:p|li)>([\s\S]*?)<\/(?:p|li)>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'));
   assert.equal(lines.length, 6);
