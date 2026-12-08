@@ -52,17 +52,32 @@ test('consulting: tax label beside each price, delivery section, contact footer 
   assert.ok(c.includes('聯絡地址：新北市新店區'));
 });
 
-test('r2 owner answers: tax excluded, no phone, Xindian address, admission not guaranteed in three languages', () => {
-  assert.equal(consulting.taxLabel, '未稅，另加 5% 營業稅');
+test('r2 owner answers: 5% added on top, no phone, Xindian address, admission not guaranteed in three languages', () => {
+  assert.equal(consulting.taxLabel, '另加 5%');
   const terms = injectHans(read('terms/index.html'));
   assert.ok(terms.includes('諮詢不保證錄取結果') && terms.includes('咨询不保证录取结果') && terms.includes('consulting does not guarantee admission'));
-  assert.ok(terms.includes('價格未稅，另加 5% 營業稅') && terms.includes('exclude 5% Taiwan business tax'));
+  assert.ok(terms.includes('標價另加 5%，合計最低 ¥10,500') && terms.includes('A further 5% is added to the listed prices'));
   for (const slug of ['privacy', 'terms']) {
     const h = read(slug + '/index.html');
     assert.ok(!/電話|Phone:/.test(h), slug + ' shows no phone line');
     assert.ok(h.includes('聯絡地址：新北市新店區'));
     assert.ok(h.includes('網站經營者：{{name}}（個人名義）'));
   }
+});
+
+test('owner decision 2026-12-08: the 5% is not named as a tax on /consulting/ or /terms/; prices and payee unchanged', () => {
+  const c = renderConsulting(site, consulting, {});
+  const terms = injectHans(read('terms/index.html'), { legal: true });
+  // The decided wording, once on the consulting page (in the notice, not beside every plan) and in the terms in all three languages.
+  assert.equal(c.split('另加 5%，合計最低 ¥10,500').length - 1, 1);
+  assert.ok(terms.includes('另加 5%，合計最低 ¥10,500') && terms.includes('另加 5%，合计最低 ¥10,500') && terms.includes('the lowest total is ¥10,500'));
+  for (const [name, h] of [['consulting page', c], ['consulting.json', read('content/consulting.json')], ['terms', terms]]) {
+    assert.ok(!/[稅税]|business tax/i.test(h), name + ': no 稅／税 character and no "business tax"');
+  }
+  assert.deepEqual(consulting.plans.map(p => p.price), [
+    { CNY: 10000, USD: 1500, EUR: 1300, TWD: 47500 }, { CNY: 20000, USD: 3000, EUR: 2700, TWD: 95000 },
+    { CNY: 60000, USD: 9000, EUR: 8000, TWD: 285000 }, { CNY: 99000, USD: 15000, EUR: 13000, TWD: 470000 }]);
+  assert.equal(consulting.payee, '收款人：YU CHUN TSAI 本人（個人名義收款）');
 });
 
 test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD tax on every offer, no placeholders left', async () => {
