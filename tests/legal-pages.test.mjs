@@ -75,10 +75,29 @@ test('owner decision 2026-12-08: the 5% is not named as a tax on /consulting/ or
   for (const [name, h] of [['consulting page', c], ['consulting.json', read('content/consulting.json')], ['terms', terms]]) {
     assert.ok(!/[稅税]|business tax|valueAddedTax|taxIncluded/i.test(h), name + ': no 稅／税 character, no "business tax", no value-added-tax declaration');
   }
+  // /terms/ only: the consulting page cannot be locked this way, its markup has class="tax" and var TAX.
+  assert.ok(!/\btax|\bVAT\b|\bGST\b/i.test(terms), 'terms: no tax, VAT or GST word in any of the three languages');
   assert.deepEqual(consulting.plans.map(p => p.price), [
     { CNY: 10000, USD: 1500, EUR: 1300, TWD: 47500 }, { CNY: 20000, USD: 3000, EUR: 2700, TWD: 95000 },
     { CNY: 60000, USD: 9000, EUR: 8000, TWD: 285000 }, { CNY: 99000, USD: 15000, EUR: 13000, TWD: 470000 }]);
   assert.equal(consulting.payee, '收款人：YU CHUN TSAI 本人（個人名義收款）');
+});
+
+test('owner decision 2026-12-08, blog: no post names the 5% as a tax; the booking post carries the decided sentence', () => {
+  const raw = read('content/blog.json');
+  const strings = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+  const posts = JSON.parse(raw).posts.map(p => [p.slug, strings(p).join('\n')]);
+  assert.ok(posts.length > 0);
+  // Narrow on purpose: posts about other schools' fees mention 稅 and GST for their own reasons.
+  const NAMED = /營業稅|营业税|未稅|未税|business\s+tax/i;
+  assert.deepEqual(posts.filter(([, text]) => NAMED.test(text)).map(([slug]) => slug), [], 'posts that call the added 5% a tax');
+  assert.ok(!NAMED.test(raw), 'blog.json as stored');
+  // The one post that quotes the consulting prices: decided wording in both languages, and no tax word of any kind.
+  const booking = posts.filter(([slug]) => slug === 'design-portfolio-consulting-how-to-book');
+  assert.equal(booking.length, 1);
+  const text = booking[0][1];
+  assert.ok(text.includes('以上為人民幣參考價，另加 5%，合計最低 ¥10,500；') && text.includes('Reference prices in CNY; a further 5% is added, so the lowest total is ¥10,500.'));
+  assert.ok(!/[稅税]|\btax|\bVAT\b|\bGST\b/i.test(text), 'booking post: no 稅／税 character and no tax, VAT or GST word');
 });
 
 test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD note on every offer and no tax declaration, no placeholders left', async () => {
