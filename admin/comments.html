@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>留言審核 — YU CHUN TSAI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="admin.css">
+<style>
+.cm{max-width:760px;margin:0 auto;padding:16px 20px 80px}
+.cm-tabs{display:flex;gap:16px;margin:8px 0 12px}
+.cm-tabs button{appearance:none;border:0;background:none;padding:4px 0;font:inherit;font-size:14px;color:#888;cursor:pointer}
+.cm-tabs button.on{color:#111;text-decoration:underline;text-underline-offset:3px}
+.cm-item{padding:14px 0;border-bottom:1px solid #e8e8e8}
+.cm-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:#888;margin:0 0 4px}
+.cm-meta a{color:#555}
+.cm-meta strong{color:#111;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.cm-body{margin:0 0 10px;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cm-actions button{appearance:none;border:1px solid #111;border-radius:4px;background:#fff;color:#111;padding:8px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
+.cm-actions button.ok{background:#111;color:#fff}
+.cm-actions button.del{border-color:#B3261E;color:#B3261E}
+.cm-actions button:disabled{opacity:.45;cursor:not-allowed}
+.cm-empty,.cm-err{font-size:14px;color:#666}
+.cm-err{color:#B3261E}
+</style>
+</head>
+<body>
+<header class="bar">
+  <strong>留言審核</strong>
+  <a class="bar-link" href="./">← 回網站管理</a>
+  <span class="who" id="who"></span>
+</header>
+<main class="cm">
+  <div class="cm-tabs" role="group" aria-label="狀態">
+    <button type="button" data-status="pending" class="on" aria-pressed="true">待審核</button>
+    <button type="button" data-status="approved" aria-pressed="false">已公開</button>
+    <button type="button" data-status="rejected" aria-pressed="false">已拒絕</button>
+  </div>
+  <p class="cm-err" id="err" hidden></p>
+  <p class="cm-empty" id="empty" hidden>目前沒有留言。</p>
+  <div id="list"></div>
+</main>
+<script>
+(function () {
+  var API = '/api/moderation/comments';
+  var status = 'pending';
+  var list = document.getElementById('list'), empty = document.getElementById('empty'), err = document.getElementById('err');
+  function call(method, url, body) {
+    var o = { method: method, credentials: 'same-origin', redirect: 'manual', headers: { Accept: 'application/json', 'X-CMS': '1' } };
+    if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    return fetch(url, o).then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j && j.ok, j: j }; }); });
+  }
+  function fail(msg) { err.textContent = msg; err.hidden = !msg; }
+  function slugLink(slug) {
+    var s = String(slug || '').replace(/^board\//, '');
+    var a = document.createElement('a');
+    a.href = '../board/' + encodeURIComponent(s) + '/'; a.textContent = s; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+  function row(c) {
+    var d = document.createElement('div'); d.className = 'cm-item';
+    var m = document.createElement('p'); m.className = 'cm-meta';
+    var n = document.createElement('strong'); n.textContent = c.nick;
+    var t = document.createElement('span'); t.textContent = new Date(c.created_at).toLocaleString('zh-TW', { hour12: false });
+    m.appendChild(n); m.appendChild(t); m.appendChild(slugLink(c.slug));
+    var b = document.createElement('p'); b.className = 'cm-body'; b.textContent = c.body;
+    var a = document.createElement('div'); a.className = 'cm-actions';
+    function btn(label, cls, action, confirmMsg) {
+      var x = document.createElement('button'); x.type = 'button'; x.textContent = label; if (cls) x.className = cls;
+      x.addEventListener('click', function () {
+        if (confirmMsg && !confirm(confirmMsg)) return;
+        x.disabled = true;
+        call('POST', API + '/' + c.id, { action: action }).then(function (r) {
+          if (r.ok) d.remove(); else { x.disabled = false; fail('操作失敗：' + ((r.j && r.j.error) || '')); }
+          empty.hidden = !!list.children.length;
+        }, function () { x.disabled = false; fail('操作失敗，請稍後再試。'); });
+      });
+      a.appendChild(x);
+    }
+    if (c.status !== 'approved') btn('核准公開', 'ok', 'approve');
+    if (c.status !== 'rejected') btn('拒絕', '', 'reject');
+    btn('刪除', 'del', 'delete', '確定永久刪除這則留言？');
+    d.appendChild(m); d.appendChild(b); d.appendChild(a);
+    return d;
+  }
+  function refresh() {
+    fail(''); list.textContent = ''; empty.hidden = true;
+    call('GET', API + '?status=' + status).then(function (r) {
+      if (!r.ok) { fail('讀取失敗：' + ((r.j && r.j.error) || '請確認已通過 Cloudflare Access 登入。')); return; }
+      document.getElementById('who').textContent = r.j.user || '';
+      r.j.comments.forEach(function (c) { list.appendChild(row(c)); });
+      empty.hidden = r.j.comments.length > 0;
+    }, function () { fail('無法連線到留言服務。'); });
+  }
+  [].forEach.call(document.querySelectorAll('.cm-tabs button'), function (b) {
+    b.addEventListener('click', function () {
+      status = b.getAttribute('data-status');
+      [].forEach.call(document.querySelectorAll('.cm-tabs button'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      refresh();
+    });
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

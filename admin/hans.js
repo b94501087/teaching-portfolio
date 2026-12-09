@@ -66,7 +66,7 @@ const convert = ConverterFactory(PHRASES, ['介面 界面'], Locale.to.cn);
 // Personal Data Protection Act (個人資料, 查詢或閱覽, 製給複製本) and 申請文件, which the general table would turn
 // into 个人数据 / 查找 / 拷贝本 / 申请文档. Scoped to those pages so blog posts and other pages convert exactly as before.
 // 資料 stays 资料 on these pages (資料庫 still becomes 数据库).
-export const LEGAL_PHRASES = ['個人資料保護法 个人资料保护法', '個人資料 个人资料', '查詢或閱覽 查询或阅览', '製給複製本 制给复制本', '複製本 复制本', '申請文件 申请文件', '資料 资料', '資料庫 数据库', '資料中心 数据中心', '查詢字串 查询字符串'];
+export const LEGAL_PHRASES = ['個人資料保護法 个人资料保护法', '個人資料 个人资料', '查詢或閱覽 查询或阅览', '製給複製本 制给复制本', '複製本 复制本', '申請文件 申请文件', '資料 资料', '資料庫 数据库', '資料中心 数据中心', '查詢字串 查询字符串', '暱稱 昵称'];
 const convertLegal = ConverterFactory([...PHRASES, ...LEGAL_PHRASES], ['介面 界面'], Locale.to.cn);
 
 // opts.legal: use the legal-page phrase table (see LEGAL_PHRASES).
