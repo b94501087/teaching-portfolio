@@ -3,13 +3,16 @@
 #
 # Deploy steps: see README.md in this folder.
 name = "yuchuntsai-engage"
-main = "worker.js"
+main = "entry.js"
 compatibility_date = "2026-10-01"
 workers_dev = false
 
 # Requires the yuchuntsai.com DNS records to be proxied (orange cloud).
 routes = [
-  { pattern = "yuchuntsai.com/engage/*", zone_name = "yuchuntsai.com" }
+  { pattern = "yuchuntsai.com/engage/*", zone_name = "yuchuntsai.com" },
+  # Comment moderation. Sits inside the Cloudflare Access app that already covers /api/*;
+  # the more specific pattern wins over the CMS worker's yuchuntsai.com/api/*.
+  { pattern = "yuchuntsai.com/api/moderation/*", zone_name = "yuchuntsai.com" }
 ]
 
 # Paste the database_id from `npx wrangler d1 create yuchuntsai-engage`.
@@ -20,10 +23,26 @@ database_id = "aa987461-2dc1-4ea9-8107-180f29e68713"
 
 [vars]
 ALLOWED_ORIGIN = "https://yuchuntsai.com"
+# Board comments. TURNSTILE_SITEKEY is public (paste it after creating the free Turnstile widget);
+# TURNSTILE_SECRET is a secret: `npx wrangler secret put TURNSTILE_SECRET`. While the secret is missing,
+# comments stay off (the form is hidden) and likes/views/shares keep working.
+TURNSTILE_SITEKEY = ""
+# Moderation login: same Access app and the one allowed account as the CMS worker (public identifiers).
+TEAM_DOMAIN = "blue-rain-ed1c.cloudflareaccess.com"
+POLICY_AUD = "cb1a54c8cfda326ec34ddaafd41dbbb746b07880b68265f7a03f1cb7e7f2b6d2"
+ALLOWED_EMAIL = "yuchuntsai@sjarchdesign.page"
 # Optional overrides (defaults live in worker.js):
 # VIEW_WINDOW_MS = "43200000"
+# BOARD_VIEW_WINDOW_MS = "1800000"
+# COMMENT_LIMIT = "5"          # comments per IP per RATE_WINDOW_SEC
+# COMMENT_PENDING_CAP = "50"   # unmoderated comments held per work
 # VIEW_LIMIT = "60"
 # LIKE_LIMIT = "40"
 # BOOKMARK_LIMIT = "40"
 # SUBSCRIBE_LIMIT = "8"
 # RATE_WINDOW_SEC = "3600"
+
+# Cleanup of expired comments / marks / rate-limit rows is triggered from the fetch handler
+# (at most about once per 24 hours, via ctx.waitUntil). No Cron Trigger is registered:
+# this account's five Free-plan cron slots are already used by another Worker, and must not be touched.
+# The scheduled handler in worker.js is kept as a backup only (wrangler dev --test-scheduled, or if a cron is added later).

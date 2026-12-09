@@ -5,6 +5,7 @@
 // Locked design (fonts, colours, spacing, radius, column count) lives in the page CSS files,
 // not in content, and cannot be changed from /admin.
 import { toHans } from './hans.js';
+import { boardSocialBlock, boardSocialScripts } from './board-social.js';
 import { BOARD_CAPTIONS } from './board-captions.js';
 import { STUDIO_EN } from './teaching-en.js';
 
@@ -898,8 +899,14 @@ export function renderDetail(site, board, pin, opts) {
     rest.forEach(src => { h += '  ' + galleryImg(src, alt(src), shown++ > 0, opts && opts.dims) + '\n'; });
     h += '</div>\n';
   }
+  // Board works only (not teaching studios): like, share, view count, comments.
+  if (!teach) {
+    const titles = {};
+    for (const l of ['zh-Hant', 'zh-Hans', 'en']) titles[l] = (secs.length ? i18nText(pin, l, 'title', pin.title) : pin.title) || pin.title;
+    h += boardSocialBlock({ slug: pin.slug, url: pageUrl, titles }, { api: opts && opts.socialApi });
+  }
   h += '<p class="back end"><a href="../">← ' + esc(backLabel) + '</a></p>\n' +
-    '</main>\n' + ZOOM_JS + (multi ? LANG_SWITCH_JS : '') + '</body></html>\n';
+    '</main>\n' + ZOOM_JS + (multi ? LANG_SWITCH_JS : '') + (teach ? '' : boardSocialScripts(2, opts)) + '</body></html>\n';
   return finishPage(h, 2);
 }
 

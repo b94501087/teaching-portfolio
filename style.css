@@ -337,3 +337,83 @@ body.blog-page,body.blog-post-page{background:#fff}
 @media(max-width:700px){.blog{padding:20px 16px 56px}.post{padding:18px 16px 64px}.post h1{font-size:25px}.post-card a{flex-direction:column;gap:10px}.post-card img{width:100%;height:auto;aspect-ratio:3/2}.post-body{font-size:16px}.subscribe form{flex-direction:column;align-items:stretch}.subscribe button{width:100%}.saved-card{align-items:flex-start}.engage-stats{align-items:center;gap:12px}.share{align-items:center;gap:12px}.engage-stats button,.engage-stats a,.share a,.share button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:10px 12px;font-size:14px;line-height:1.2}}
 .share .sb{min-width:44px;min-height:44px}
 @media(max-width:700px){.share{gap:8px}.share .sb{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:0;line-height:0}}
+/* ===== Board social block (like / share / views / comments): see DESIGN.md "Board social" =====
+   Quiet Bar (monochrome, inline). Adopted 2026-12-05 (Kevin chose variant A; variant B was dropped). */
+.bs{--bs-ink:#111;--bs-text:#333;--bs-muted:#666;--bs-line:#e5e5e5;--bs-soft:#f6f6f4;--bs-like:#111;--bs-ok:#1B6B3A;--bs-err:#B3261E;margin:40px 0 0;color:var(--bs-ink);font-size:14px;line-height:1.5}
+.bs [hidden]{display:none!important}
+.bs button,.bs a,.bs input,.bs textarea{font-family:inherit}
+.bs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;padding:2px 0;border-top:1px solid var(--bs-line);border-bottom:1px solid var(--bs-line);min-height:50px;box-sizing:border-box}
+/* Space for the like / views bar and the comments is reserved before the Worker answers, so nothing below moves (CLS).
+   If there is no usable back end the script adds .bs-off once and the reserved space is released. Without JS it is never shown. */
+/* Keep this floor after the Worker answers (open or closed) so the "back" link below does not move. Sized for the form plus a few short comments. */
+.bs-comments{min-height:730px}
+.bs:not(.bs-live) .bs-comments{min-height:730px}
+.bs-off-bar .bs-bar,.bs-off-cm .bs-comments{display:none}
+.bs-off-bar-hold .bs-bar,.bs-off-cm-hold .bs-comments{visibility:hidden}
+@media (scripting:none){.bs-bar,.bs-comments{display:none}}
+.bs-act{appearance:none;border:0;background:none;margin:0;padding:0 2px;font-size:14px;line-height:1;color:#444;display:inline-flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.bs-act .ic{flex:none;width:20px;height:20px}
+.bs-views{cursor:default}
+.bs-n{font-variant-numeric:tabular-nums;font-weight:700;color:var(--bs-ink)}
+.bs-act:focus{outline:none}
+.bs-act:focus-visible,.bs .sb:focus-visible,.bs-submit:focus-visible,.bs-f input:focus-visible,.bs-f textarea:focus-visible,.bs .qr-actions button:focus-visible{outline:2px solid var(--bs-ink);outline-offset:2px}
+@media (hover:hover){.bs-act:not(.bs-views):not(:disabled):hover{color:var(--bs-ink)}}
+.bs-act:disabled{opacity:.45;cursor:not-allowed}
+.bs-like .when-on{display:none}
+.bs-like.on .when-on{display:inline}
+.bs-like.on .when-off{display:none}
+.bs-like.on{color:var(--bs-like);font-weight:700}
+.bs-like.on .ic-like{fill:currentColor}
+.bs-share{padding:16px 0 0}
+.bs-share-h{margin:0 0 10px;font-size:13px;color:var(--bs-muted)}
+.bs-icons{display:flex;flex-wrap:wrap;gap:10px}
+.bs .sb{appearance:none;box-sizing:border-box;margin:0;padding:0;border:0;width:40px;height:40px;border:1px solid #d6d6d6;border-radius:50%;background:transparent;font:inherit;color:#222;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;position:relative;touch-action:manipulation;transition:color .15s,border-color .15s,background-color .15s}
+.bs .sb svg{display:block;width:20px;height:20px}
+.bs .sb::after{content:"";position:absolute;inset:-2px}
+.bs .sb-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bs .sb-line{--brand:#06C755}.bs .sb-facebook{--brand:#1877F2}.bs .sb-x,.bs .sb-threads{--brand:#000}.bs .sb-whatsapp{--brand:#25D366}.bs .sb-wechat{--brand:#07C160}.bs .sb-weibo{--brand:#E6162D}.bs .sb-xhs{--brand:#FF2442}.bs .sb-copy,.bs .sb-native{--brand:#444}
+.bs .sb-xhs svg{width:30px;height:30px}
+.bs .sb:focus-visible{color:var(--brand);border-color:var(--brand);background:#f6f6f6}
+@media (hover:hover){.bs .sb:hover{color:var(--brand);border-color:var(--brand);background:#f6f6f6}}
+.bs-xhs-note{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--bs-muted)}
+.bs-status{margin:8px 0 0;font-size:13px;color:#444}
+.bs-comments{margin:28px 0 0;scroll-margin-top:72px}
+.bs-ch2{margin:0 0 14px;font-size:17px;font-weight:700;line-height:1.3}
+.bs-ccount{font-variant-numeric:tabular-nums;color:var(--bs-muted);font-weight:400;white-space:nowrap}
+.bs-list{list-style:none;margin:0 0 20px;padding:0}
+.bs-c{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--bs-line)}
+.bs-av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bs-ink);color:#fff;font-size:14px;line-height:32px;text-align:center;overflow:hidden}
+.bs-cb{min-width:0;flex:1}
+.bs-chd{margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.bs-nick{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.bs-time{font-size:12px;color:var(--bs-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bs-ct{margin:0;font-size:15px;line-height:1.75;color:var(--bs-text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.bs-empty,.bs-closed{margin:0 0 16px;font-size:14px;color:var(--bs-muted)}
+.bs-form{margin:0;padding:16px 18px;background:var(--bs-soft);border-radius:8px}
+.bs-f{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;font-size:13px;color:var(--bs-muted)}
+.bs-f input,.bs-f textarea{width:100%;border:1px solid #ccc;border-radius:6px;padding:9px 11px;font-size:15px;line-height:1.5;color:var(--bs-ink);background:#fff}
+.bs-f input{max-width:320px}
+.bs-f textarea{resize:vertical;min-height:96px}
+.bs-hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.bs-ts{margin:0 0 12px;min-height:65px}
+.qr-card .bs-qr-title{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--bs-ink,#111);text-align:center}
+.bs-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bs-count{font-size:12px;color:var(--bs-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bs-submit{appearance:none;margin:0;border:1px solid var(--bs-ink);border-radius:6px;background:#fff;color:var(--bs-ink);padding:10px 18px;min-height:44px;font-size:14px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+@media (hover:hover){.bs-submit:not(:disabled):hover{background:var(--bs-ink);color:#fff}}
+.bs-submit:disabled{opacity:.45;cursor:not-allowed}
+.bs-fmsg{margin:10px 0 0;font-size:13px;color:#444}
+.bs-fmsg[data-kind="ok"]{color:var(--bs-ok)}
+.bs-fmsg[data-kind="err"]{color:var(--bs-err)}
+.bs-hint{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--bs-muted)}
+.bs .qr-pop[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bs *{transition:none!important}}
+@media(max-width:700px){
+  .bs{margin-top:32px}
+  .bs-comments{min-height:760px}
+  .bs:not(.bs-live) .bs-comments{min-height:760px}
+  .bs-f input{max-width:none;font-size:16px}
+  .bs-f textarea{font-size:16px}
+  .bs-bar{gap:0 14px}
+  .bs-icons{gap:8px}
+}

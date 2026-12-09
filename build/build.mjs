@@ -26,7 +26,7 @@ const out = path.join(root, '_site');
 const THUMB_MAX_W = 480;
 const THUMB_MAX_H = 1600;
 const THUMB_Q = 66;
-const EXCLUDE = new Set(['.git', '.github', '_site', 'build', 'worker', 'node_modules', 'tests', 'README.md', '.gitignore', 'package.json', 'package-lock.json']);
+const EXCLUDE = new Set(['.git', '.github', '_site', 'build', 'worker', 'node_modules', 'tests', 'README.md', '.gitignore', 'package.json', 'package-lock.json', 'DESIGN.md']);
 
 async function copyDir(src, dst) {
   await fs.mkdir(dst, { recursive: true });
@@ -79,7 +79,10 @@ for (const p of all.board.pins || []) for (const src of p.images || []) {
 const thumbs = await buildBoardThumbs(all.board);
 const categories = await readFile('categories.json');
 const scales = await readFile('scale.json');
-const buildOpts = { v, dims, thumbs, categories, scales, deferBoard: true };
+// Board social block (like / share / views / comments). Quiet Bar look (Kevin 2026-12-05).
+// BOARD_SOCIAL_API is the Worker base (local preview only; the default is the live /engage route).
+const bsv = createHash('sha256').update(await fs.readFile(path.join(root, 'assets', 'board-social.js'))).digest('hex').slice(0, 10);
+const buildOpts = { v, dims, thumbs, categories, scales, deferBoard: true, bsv, socialApi: process.env.BOARD_SOCIAL_API || undefined };
 // ?v= on assets/engage.js too, so a new blog build never pairs fresh HTML with a cached old engage.js.
 const ev = createHash('sha256').update(await fs.readFile(path.join(root, 'assets', 'engage.js'))).digest('hex').slice(0, 10);
 const pages = Object.assign(renderAll(all, buildOpts), renderBlog(all, { v, ev }));
