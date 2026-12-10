@@ -52,11 +52,12 @@ test('consulting: tax label beside each price, delivery section, contact footer 
   assert.ok(c.includes('聯絡地址：新北市新店區'));
 });
 
-test('r2 owner answers: tax excluded, no phone, Xindian address, admission not guaranteed in three languages', () => {
-  assert.equal(consulting.taxLabel, '未稅，另加 5% 營業稅');
+test('r2 owner answers: 5% added on top, no phone, Xindian address, admission not guaranteed in three languages', () => {
+  assert.equal(consulting.taxLabel, '另加 5%');
   const terms = injectHans(read('terms/index.html'));
   assert.ok(terms.includes('諮詢不保證錄取結果') && terms.includes('咨询不保证录取结果') && terms.includes('consulting does not guarantee admission'));
-  assert.ok(terms.includes('價格未稅，另加 5% 營業稅') && terms.includes('exclude 5% Taiwan business tax'));
+  assert.ok(terms.includes('>價格另加 5%，合計最低 ¥10,500。<') && terms.includes('>价格另加 5%，合计最低 ¥10,500。<')
+    && terms.includes('>A further 5% is added to the listed prices; the lowest total is ¥10,500.<'));
   for (const slug of ['privacy', 'terms']) {
     const h = read(slug + '/index.html');
     assert.ok(!/電話|Phone:/.test(h), slug + ' shows no phone line');
@@ -65,7 +66,41 @@ test('r2 owner answers: tax excluded, no phone, Xindian address, admission not g
   }
 });
 
-test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD tax on every offer, no placeholders left', async () => {
+test('owner decision 2026-12-08: the 5% is not named as a tax on /consulting/ or /terms/; prices and payee unchanged', () => {
+  const c = renderConsulting(site, consulting, {});
+  const terms = injectHans(read('terms/index.html'), { legal: true });
+  // The decided wording, once on the consulting page (in the notice, not beside every plan) and in the terms in all three languages.
+  assert.equal(c.split('另加 5%，合計最低 ¥10,500').length - 1, 1);
+  assert.ok(terms.includes('另加 5%，合計最低 ¥10,500') && terms.includes('另加 5%，合计最低 ¥10,500') && terms.includes('the lowest total is ¥10,500'));
+  for (const [name, h] of [['consulting page', c], ['consulting.json', read('content/consulting.json')], ['terms', terms]]) {
+    assert.ok(!/[稅税]|business tax|valueAddedTax|taxIncluded/i.test(h), name + ': no 稅／税 character, no "business tax", no value-added-tax declaration');
+  }
+  // /terms/ only: the consulting page cannot be locked this way, its markup has class="tax" and var TAX.
+  assert.ok(!/\btax|\bVAT\b|\bGST\b/i.test(terms), 'terms: no tax, VAT or GST word in any of the three languages');
+  assert.deepEqual(consulting.plans.map(p => p.price), [
+    { CNY: 10000, USD: 1500, EUR: 1300, TWD: 47500 }, { CNY: 20000, USD: 3000, EUR: 2700, TWD: 95000 },
+    { CNY: 60000, USD: 9000, EUR: 8000, TWD: 285000 }, { CNY: 99000, USD: 15000, EUR: 13000, TWD: 470000 }]);
+  assert.equal(consulting.payee, '收款人：YU CHUN TSAI 本人（個人名義收款）');
+});
+
+test('owner decision 2026-12-08, blog: no post names the 5% as a tax; the booking post carries the decided sentence', () => {
+  const raw = read('content/blog.json');
+  const strings = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+  const posts = JSON.parse(raw).posts.map(p => [p.slug, strings(p).join('\n')]);
+  assert.ok(posts.length > 0);
+  // Narrow on purpose: posts about other schools' fees mention 稅 and GST for their own reasons.
+  const NAMED = /營業稅|营业税|未稅|未税|business\s+tax/i;
+  assert.deepEqual(posts.filter(([, text]) => NAMED.test(text)).map(([slug]) => slug), [], 'posts that call the added 5% a tax');
+  assert.ok(!NAMED.test(raw), 'blog.json as stored');
+  // The one post that quotes the consulting prices: decided wording in both languages, and no tax word of any kind.
+  const booking = posts.filter(([slug]) => slug === 'design-portfolio-consulting-how-to-book');
+  assert.equal(booking.length, 1);
+  const text = booking[0][1];
+  assert.ok(text.includes('以上為人民幣參考價，另加 5%，合計最低 ¥10,500；') && text.includes('Reference prices in CNY; a further 5% is added, so the lowest total is ¥10,500.'));
+  assert.ok(!/[稅税]|\btax|\bVAT\b|\bGST\b/i.test(text), 'booking post: no 稅／税 character and no tax, VAT or GST word');
+});
+
+test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD note on every offer and no tax declaration, no placeholders left', async () => {
   const { toHans } = await import('../admin/hans.js');
   assert.equal(toHans('個人資料保護法'), '个人数据保护法', 'general table unchanged for other pages');
   assert.equal(toHans('依《個人資料保護法》查詢或閱覽、製給複製本', { legal: true }), '依《个人资料保护法》查询或阅览、制给复制本');
@@ -77,9 +112,9 @@ test('r3: legal phrase table only on /privacy/ and /terms/, JSON-LD tax on every
   const ld = JSON.parse(c.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const offers = ld['@graph'].find(x => x['@type'] === 'Service').offers;
   assert.equal(offers.length, 4);
+  assert.deepEqual(offers.map(o => [o.price, o.priceCurrency]), consulting.plans.map(p => [String(p.price.CNY), 'CNY']));
   for (const o of offers) {
-    assert.equal(o.priceSpecification.valueAddedTaxIncluded, false);
-    assert.equal(o.priceSpecification.price, o.price);
+    assert.ok(!('priceSpecification' in o), 'no priceSpecification: the added 5% is not declared as a tax to search engines');
     assert.ok(o.description.includes(consulting.taxLabel));
   }
   for (const slug of ['privacy', 'terms']) {
