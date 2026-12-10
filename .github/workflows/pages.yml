@@ -11,7 +11,23 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  # A red test stops the deploy: the site stays on the last good build.
+  # Saves from /admin/ are commits on main too, so they pass through here as well.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Read-only: pages: write and id-token: write are for the deploy job alone.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      # Node 22: tests/engage.test.mjs imports node:sqlite. No packages, build output or network needed.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.mjs
   deploy:
+    needs: test
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
