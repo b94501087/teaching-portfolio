@@ -1184,6 +1184,9 @@ export function renderConsulting(site, c, opts) {
   const pays = (c.payments || []).filter(p => p.enabled !== false);
   // Optional FAQ (consulting.json `faq: [{q, a}]`), shown after the checkout form; numbered Q1… in order.
   const faq = (Array.isArray(c.faq) ? c.faq : []).filter(x => x && String(x.q || '').trim() && String(x.a || '').trim());
+  // Optional personal-information notice under the form (consulting.json `privacyNote: { lang, title, items }`).
+  // Printed as written in its own language (lang attribute); it is legal-reviewed text, so no {{…}} fill and no OpenCC.
+  const pn = c.privacyNote && String(c.privacyNote.title || '').trim() && Array.isArray(c.privacyNote.items) && c.privacyNote.items.length ? c.privacyNote : null;
   const rows = plans.map(p =>
     '<div class="row" data-id="' + esc(p.id) + '">' +
     '<div><h2>' + esc(p.title) + '</h2><p class="meta">' + esc(p.meta) + '</p></div>' +
@@ -1276,7 +1279,12 @@ ${c.delivery.filter(x => String(x).trim()).map(x => `      <li>${line(x)}</li>\n
       <button type="button" class="submit" id="submit">索取付款指示</button>
     </div>
     <p class="hint">${inline(c.checkoutHint)}</p>
-  </section>
+${pn ? `    <div class="privacy-note" id="privacy-note" lang="${esc(pn.lang || 'zh-Hans')}">
+      <p><strong>${esc(pn.title)}</strong></p>
+      <ul>
+${pn.items.filter(x => String(x).trim()).map(x => `        <li>${inline(x)}</li>\n`).join('')}      </ul>
+    </div>
+` : ''}  </section>
 ${faq.length ? `
   <section class="checkout faq" id="faq">
     <h2>諮詢 FAQ</h2>

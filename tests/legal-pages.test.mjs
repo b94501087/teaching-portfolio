@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { renderConsulting } from '../admin/render.js';
 import { injectHans } from '../admin/hans.js';
 
@@ -171,4 +172,25 @@ test('consulting FAQ: nine numbered questions after the checkout form, no brand,
   assert.equal(consulting.faq[8].a, '不會。作品的著作權屬於你；未經你同意，我們不會公開展示你的作品，作品只用於你的諮詢。你可以隨時寄 Email 要求刪除我們保存的作品檔案，我們會依個資法規定的期限處理；付款與交易紀錄依法保存。');
   assert.ok(!/评图|評圖|<a\s|https?:/.test(faq), 'no brand name and no links inside the FAQ');
   assert.ok(!renderConsulting(site, { ...consulting, faq: undefined }, {}).includes('id="faq"'), 'no faq, no section');
+});
+
+test('consulting privacy note (zh-Hans): printed under the form exactly as legal-reviewed, before the FAQ', () => {
+  // Source text: OPC draft v2, sha256 50d97ef3…0025f0a (Legal Go 2026-12-08). VISIBLE is the sha256 of what a reader sees:
+  // the title line and the five items, one per line, without the ** markers. Any change to a visible character fails here.
+  const VISIBLE = '0112d51b272171d4b265a82dd3a372c9abad4272391af506bc58d6fa4ff6ffdc';
+  const c = renderConsulting(site, consulting, {});
+  const start = c.indexOf('<div class="privacy-note" id="privacy-note" lang="zh-Hans">');
+  const hint = c.indexOf('<p class="hint">');
+  const faq = c.indexOf('<section class="checkout faq" id="faq">');
+  assert.ok(hint > c.indexOf('id="submit"') && start > hint && start < faq, 'under the submit button and its hint, inside #checkout, before the FAQ');
+  const block = c.slice(start, c.indexOf('</div>', start));
+  const lines = [...block.matchAll(/<(?:p|li)>([\s\S]*?)<\/(?:p|li)>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'));
+  assert.equal(lines.length, 6);
+  assert.equal(createHash('sha256').update(lines.join('\n')).digest('hex'), VISIBLE);
+  assert.equal(lines[0], consulting.privacyNote.title);
+  assert.equal((block.match(/<a /g) || []).length, 1);
+  assert.ok(block.includes('（<a href="../privacy/?lang=zh-Hans">/privacy/?lang=zh-Hans</a>）'), 'the path is a link to the Simplified privacy page; its text is unchanged');
+  assert.ok(!/\{\{|\}\}|mailto:/.test(block));
+  assert.ok(!/改判|第 ?53 ?[条條]|第 ?39 ?[条條]|PIPL|No-Go|勾選框|勾选框/.test(c), 'internal notes of the draft are not on the page');
+  assert.ok(!renderConsulting(site, { ...consulting, privacyNote: undefined }, {}).includes('privacy-note'), 'no note, no block');
 });
